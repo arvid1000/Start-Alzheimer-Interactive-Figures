@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Age-Specific Prevalence of Preclinical Alzheimer's Disease</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px 10px 24px;
+    background: #fff;
+    color: #344054;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  h1 {
+    margin: 8px auto 10px;
+    max-width: 900px;
+    text-align: center;
+    font-size: clamp(17px, 4vw, 22px);
+    line-height: 1.3;
+    font-weight: 600;
+    color: #222;
+  }
+  #chart-wrap { width: 100%; max-width: 1000px; margin: 0 auto; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis { stroke: #AAB4BF; stroke-width: 1.2; }
+  .grid { stroke: #E8EDF2; stroke-width: 1; }
+  .tick { fill: #475467; font-size: 13px; }
+  .axis-title { fill: #344054; font-size: 14px; }
+  .series-men { fill: none; stroke: #176B87; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+  .series-women { fill: none; stroke: #D45A8A; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+  .point { stroke: #fff; stroke-width: 1.7; cursor: pointer; }
+  .point:focus { stroke: #202b38; stroke-width: 3; outline: none; }
+  .legend { font-size: 14px; fill: #344054; }
+  #point-info {
+    display: none;
+    width: min(94%, 520px);
+    margin: 12px auto 0;
+    padding: 13px 16px;
+    border: 1px solid #D0D5DD;
+    border-radius: 9px;
+    background: #F8FAFC;
+    color: #344054;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  #point-info strong { color: #202b38; }
+  .men-text { color: #176B87; font-weight: 700; }
+  .women-text { color: #D45A8A; font-weight: 700; }
+  .hint { margin: 9px auto 0; text-align: center; color: #667085; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Global Age-Specific Prevalence of Preclinical Alzheimer's Disease</h1>
+<div id="chart-wrap">
+<svg id="chart" viewBox="0 0 1000 610" role="img" aria-label="Interactive line chart of preclinical Alzheimer's disease prevalence by age group">
+  <g id="grid-lines"></g>
+  <g id="axes"></g>
+  <g id="series"></g>
+  <g id="labels"></g>
+</svg>
+</div>
+<div class="hint">Tap any data point to display the prevalence values for that age group.</div>
+<div id="point-info" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var ages = ["50–54", "55–59", "60–64", "65–69", "70–74", "75–79", "80–84", "85–89", "90+"];
+  var men = [12.0, 14.7, 16.5, 19.4, 22.4, 24.4, 23.4, 18.8, 13.6];
+  var women = [12.0, 14.7, 16.5, 19.3, 22.2, 23.9, 22.2, 16.1, 7.5];
+
+  var svgNS = "http://www.w3.org/2000/svg";
+  var grid = document.getElementById("grid-lines");
+  var axes = document.getElementById("axes");
+  var series = document.getElementById("series");
+  var labels = document.getElementById("labels");
+  var info = document.getElementById("point-info");
+
+  var left = 85, right = 965, top = 45, bottom = 500;
+  var plotW = right - left, plotH = bottom - top;
+
+  function make(tag, attrs, parent, textContent) {
+    var el = document.createElementNS(svgNS, tag);
+    Object.keys(attrs || {}).forEach(function (key) { el.setAttribute(key, attrs[key]); });
+    if (textContent !== undefined) el.textContent = textContent;
+    parent.appendChild(el);
+    return el;
+  }
+
+  function xPos(i) { return left + (plotW * i / (ages.length - 1)); }
+  function yPos(v) { return bottom - (v / 30) * plotH; }
+
+  for (var v = 0; v <= 30; v += 5) {
+    var y = yPos(v);
+    make("line", { x1: left, y1: y, x2: right, y2: y, "class": "grid" }, grid);
+    make("text", { x: left - 15, y: y + 5, "text-anchor": "end", "class": "tick" }, labels, String(v));
+  }
+
+  make("line", { x1: left, y1: top, x2: left, y2: bottom, "class": "axis" }, axes);
+  make("line", { x1: left, y1: bottom, x2: right, y2: bottom, "class": "axis" }, axes);
+
+  ages.forEach(function (age, i) {
+    var x = xPos(i);
+    make("line", { x1: x, y1: bottom, x2: x, y2: bottom + 5, "class": "axis" }, axes);
+    make("text", { x: x, y: bottom + 25, "text-anchor": "middle", "class": "tick" }, labels, age);
+  });
+
+  make("text", { x: (left + right) / 2, y: 570, "text-anchor": "middle", "class": "axis-title" }, labels, "Age group");
+  var yTitle = make("text", { x: 23, y: (top + bottom) / 2, "text-anchor": "middle", "class": "axis-title", transform: "rotate(-90 23 " + ((top + bottom) / 2) + ")" }, labels, "Prevalence (%)");
+
+  function drawLine(values, className) {
+    var pts = values.map(function (value, i) { return xPos(i) + "," + yPos(value); }).join(" ");
+    make("polyline", { points: pts, "class": className }, series);
+  }
+  drawLine(men, "series-men");
+  drawLine(women, "series-women");
+
+  function showAge(i) {
+    info.innerHTML =
+      "<strong>Age group: " + ages[i] + "</strong><br>" +
+      '<span class="men-text">Men:</span> ' + men[i].toFixed(1) + "%<br>" +
+      '<span class="women-text">Women:</span> ' + women[i].toFixed(1) + "%";
+    info.style.display = "block";
+  }
+
+  [men, women].forEach(function (values, seriesIndex) {
+    values.forEach(function (value, i) {
+      var circle = make("circle", {
+        cx: xPos(i), cy: yPos(value), r: 7,
+        fill: seriesIndex === 0 ? "#176B87" : "#D45A8A",
+        "class": "point",
+        tabindex: "0",
+        role: "button",
+        "aria-label": (seriesIndex === 0 ? "Men " : "Women ") + ages[i] + " " + value + " percent"
+      }, series);
+      circle.addEventListener("click", function () { showAge(i); });
+      circle.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showAge(i);
+        }
+      });
+    });
+  });
+
+  make("line", { x1: 395, y1: 20, x2: 425, y2: 20, stroke: "#176B87", "stroke-width": 3.2 }, labels);
+  make("circle", { cx: 410, cy: 20, r: 5, fill: "#176B87" }, labels);
+  make("text", { x: 433, y: 25, "class": "legend" }, labels, "Men");
+  make("line", { x1: 510, y1: 20, x2: 540, y2: 20, stroke: "#D45A8A", "stroke-width": 3.2 }, labels);
+  make("circle", { cx: 525, cy: 20, r: 5, fill: "#D45A8A" }, labels);
+  make("text", { x: 548, y: 25, "class": "legend" }, labels, "Women");
+}());
+</script>
+</body>
+</html>
