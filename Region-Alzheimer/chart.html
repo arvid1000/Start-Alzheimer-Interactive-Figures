@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Interactive regional prevalence estimates of amyloid-beta-positive Alzheimer's disease dementia by sex and age group.">
+<title>Global Prevalence of Aβ-Positive Alzheimer's Disease Dementia Across Regions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:8px 8px 12px;background:#fff;color:#344054;font-family:Arial,Helvetica,sans-serif}
+h1{max-width:1050px;margin:3px auto 6px;text-align:center;font-size:clamp(17px,3.2vw,22px);line-height:1.3;font-weight:600;color:#222}
+#chart-wrap{width:100%;max-width:1120px;margin:0 auto}
+.chart-head{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:end}
+.legend{height:23px;display:flex;align-items:center;justify-content:center;gap:34px;white-space:nowrap;font-size:13px;font-weight:700}
+.men-key{color:#347F94}
+  .men-key{transform:translateX(12px)}
+.women-key{color:#C6537D}
+.plot-scroll{width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
+.plot-inner{width:540px;min-width:540px}
+.axis{height:23px;position:relative;margin:0}
+.axis span{position:absolute;top:1px;transform:translateX(-50%);font-size:11px;color:#475467}
+.axis:after{content:"";position:absolute;left:50%;top:14px;height:6px;border-left:1.4px solid #7C8795}
+.rows{display:flex;flex-direction:column}
+.data-row{display:grid;grid-template-columns:100px minmax(0,1fr);height:25px;align-items:center}
+.region{padding:0 6px 0 2px;font-size:10px;line-height:1.05;color:#344054;overflow-wrap:anywhere}
+.plot-scroll .data-row{display:block;height:25px}
+.plot-row{height:25px;position:relative;border-top:1px solid #F0F2F5}
+.plot-row:last-child{border-bottom:1px solid #F0F2F5}
+.plot-row:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.3px solid #7C8795}
+.bar{position:absolute;height:11px;top:7px;border-radius:2px}
+.bar-men{background:#347F94}
+.bar-women{background:#C6537D}
+.hit{position:absolute;inset:0;cursor:pointer;background:transparent;border:0;padding:0;width:100%}
+.plot-row.selected{background:#F4F6F8}
+#age-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:7px auto 4px;max-width:900px}
+.age-btn{border:1px solid #D0D5DD;background:#fff;color:#344054;border-radius:6px;padding:5px 9px;font-size:11px;cursor:pointer}
+.age-btn[aria-pressed="true"]{background:#344054;border-color:#344054;color:#fff}
+.hint{margin:4px auto 0;text-align:center;color:#667085;font-size:11px}
+#point-info{display:none;width:min(94%,560px);margin:6px auto 0;padding:8px 11px;border:1px solid #D0D5DD;border-radius:9px;background:#F8FAFC;color:#344054;font-size:13px;line-height:1.5}
+.info-title{text-align:center;font-weight:700;margin-bottom:4px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.men-text{color:#347F94;font-weight:700}
+.women-text{color:#C6537D;font-weight:700}
+.info-value{font-size:16px;font-weight:700}
+.info-range{font-size:12px;color:#475467}
+.note{margin-top:4px;font-size:10px;line-height:1.35;color:#667085;text-align:center}
+@media(max-width:600px){
+ body{padding:6px 4px 10px}
+ .chart-head{grid-template-columns:100px minmax(0,1fr)}
+ .data-row{grid-template-columns:100px minmax(0,1fr)}
+ .region{font-size:9.5px;padding-right:4px}
+ .plot-inner{width:540px;min-width:540px}
+ .legend{gap:24px;font-size:12px}
+ .age-btn{padding:5px 8px;font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<h1>Global Prevalence of Aβ-Positive Alzheimer's Disease Dementia Across Regions, by Sex and Age Group</h1>
+<div id="chart-wrap">
+  <div class="chart-head">
+    <div></div>
+    <div class="plot-scroll" id="axis-scroll">
+      <div class="plot-inner">
+        <div class="legend"><span class="men-key">Men</span><span class="women-key">Women</span></div>
+        <div class="axis" id="axis"></div>
+      </div>
+    </div>
+  </div>
+  <div class="rows" id="rows"></div>
+</div>
+<div id="age-controls" aria-label="Select age group"></div>
+<div class="hint">Select an age group, then tap a region to view the exact estimates and uncertainty ranges.</div>
+<div id="point-info" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+const DATA = {"ages":["60–64","65–69","70–74","75–79","80–84","85–89","90+"],"regions":[{"name":"Asia Pacific, high income","men":[[0.9,0.8,1.1],[1.4,1.2,1.7],[2.3,1.9,2.7],[3.9,3.2,4.6],[6.5,5.3,7.8],[10.3,8.3,12.6],[19.7,15.6,24.3]],"women":[[0.6,0.5,0.7],[1.1,0.9,1.3],[2.0,1.7,2.4],[3.7,3.1,4.4],[7.0,5.7,8.4],[12.6,10.1,15.4],[28.0,22.2,34.4]]},{"name":"Asia, Central","men":[[0.6,0.5,0.7],[0.8,0.7,0.9],[1.9,1.6,2.3],[3.5,2.9,4.1],[7.0,5.7,8.4],[13.9,11.1,16.9],[13.7,10.8,16.8]],"women":[[0.6,0.5,0.7],[0.8,0.7,0.9],[1.9,1.6,2.3],[3.5,2.9,4.1],[7.0,5.7,8.4],[13.9,11.1,16.9],[13.7,10.8,16.8]]},{"name":"Asia, East","men":[[0.8,0.6,0.9],[1.2,1.0,1.4],[1.8,1.5,2.1],[3.0,2.5,3.6],[5.0,4.1,6.0],[8.0,6.4,9.7],[15.0,11.9,18.5]],"women":[[0.9,0.8,1.1],[1.6,1.3,1.8],[2.6,2.1,3.0],[4.3,3.6,5.1],[7.4,6.1,8.9],[12.1,9.7,14.8],[23.8,18.8,29.2]]},{"name":"Asia, South","men":[[0.8,0.6,0.9],[1.2,1.0,1.4],[1.8,1.5,2.1],[3.0,2.5,3.6],[4.9,4.0,5.9],[7.8,6.2,9.4],[14.5,11.5,17.8]],"women":[[1.0,0.8,1.2],[1.6,1.3,1.8],[2.4,2.0,2.9],[4.0,3.3,4.7],[6.5,5.3,7.8],[10.2,8.1,12.4],[19.0,15.0,23.3]]},{"name":"Asia, Southeast","men":[[1.1,1.0,1.3],[1.6,1.4,1.9],[2.4,2.0,2.8],[3.7,3.1,4.4],[5.7,4.6,6.8],[8.4,6.8,10.3],[14.6,11.6,18.0]],"women":[[1.1,1.0,1.3],[1.9,1.6,2.2],[3.1,2.6,3.6],[5.4,4.4,6.3],[9.3,7.6,11.1],[15.3,12.2,18.6],[30.4,24.0,37.3]]},{"name":"Australasia","men":[[1.1,1.0,1.3],[1.7,1.5,2.0],[2.7,2.3,3.2],[4.5,3.7,5.3],[7.2,5.9,8.7],[11.4,9.1,13.9],[21.2,16.8,26.0]],"women":[[1.1,1.0,1.3],[1.7,1.5,2.0],[2.7,2.3,3.2],[4.5,3.7,5.3],[7.2,5.9,8.7],[11.4,9.1,13.9],[21.2,16.8,26.0]]},{"name":"Canada","men":[[0.8,0.7,1.0],[1.3,1.1,1.5],[2.3,1.9,2.6],[4.0,3.4,4.8],[7.1,5.8,8.5],[12.1,9.7,14.8],[25.0,19.8,30.7]],"women":[[0.6,0.5,0.7],[1.1,0.9,1.3],[2.0,1.7,2.4],[3.8,3.2,4.5],[7.2,5.9,8.7],[13.0,10.4,15.9],[29.1,23.1,35.8]]},{"name":"Caribbean","men":[[1.0,0.8,1.2],[1.8,1.5,2.1],[2.7,2.2,3.1],[5.1,4.2,6.0],[8.3,6.8,9.9],[17.2,13.8,21.0],[17.0,13.4,20.9]],"women":[[1.0,0.8,1.2],[1.8,1.5,2.1],[2.7,2.2,3.1],[5.1,4.2,6.0],[8.3,6.8,9.9],[17.2,13.8,21.0],[17.0,13.4,20.9]]},{"name":"Europe, Central","men":[[1.0,0.8,1.2],[1.4,1.2,1.7],[2.0,1.7,2.4],[2.9,2.4,3.4],[4.2,3.5,5.1],[6.0,4.8,7.3],[9.6,7.6,11.8]],"women":[[1.1,1.0,1.3],[1.6,1.4,1.9],[2.4,2.0,2.9],[3.7,3.1,4.4],[5.8,4.7,6.9],[8.7,6.9,10.5],[15.0,11.9,18.4]]},{"name":"Europe, Eastern","men":[[0.6,0.5,0.7],[0.8,0.7,0.9],[1.9,1.6,2.3],[3.5,2.9,4.1],[6.8,5.6,8.2],[13.8,11.0,16.8],[13.5,10.7,16.7]],"women":[[0.6,0.5,0.7],[0.8,0.7,0.9],[1.9,1.6,2.3],[3.5,2.9,4.1],[6.8,5.6,8.2],[13.8,11.0,16.8],[13.5,10.7,16.7]]},{"name":"Europe, Western","men":[[0.7,0.6,0.8],[1.1,0.9,1.3],[1.7,1.4,2.0],[2.8,2.3,3.3],[4.5,3.7,5.4],[7.1,5.7,8.6],[13.1,10.4,16.1]],"women":[[1.3,1.1,1.5],[2.0,1.7,2.3],[3.2,2.6,3.7],[5.2,4.3,6.1],[8.5,6.9,10.1],[13.3,10.7,16.2],[24.9,19.8,30.7]]},{"name":"Latin America","men":[[0.9,0.7,1.0],[1.5,1.2,1.7],[2.6,2.2,3.1],[4.4,3.7,5.2],[7.3,6.0,8.7],[12.1,9.7,14.8],[24.2,19.1,29.7]],"women":[[0.8,0.7,1.0],[1.6,1.3,1.8],[2.9,2.4,3.4],[5.3,4.4,6.2],[9.6,7.8,11.4],[17.2,13.8,21.0],[38.4,30.4,47.2]]},{"name":"North Africa/Middle East","men":[[1.4,1.2,1.6],[2.2,1.9,2.6],[3.7,3.1,4.3],[5.8,4.8,6.8],[9.5,7.8,11.3],[16.5,13.2,20.1],[16.3,12.9,20.0]],"women":[[1.4,1.2,1.6],[2.2,1.9,2.6],[3.7,3.1,4.3],[5.8,4.8,6.8],[9.5,7.8,11.3],[16.5,13.2,20.1],[16.3,12.9,20.0]]},{"name":"Oceania","men":[[0.4,0.3,0.4],[1.1,0.9,1.3],[2.3,1.9,2.6],[4.2,3.5,4.9],[8.3,6.8,10.0],[14.7,11.8,17.9],[14.5,11.5,17.8]],"women":[[0.4,0.3,0.4],[1.1,0.9,1.3],[2.3,1.9,2.6],[4.2,3.5,4.9],[8.3,6.8,10.0],[14.7,11.8,17.9],[14.5,11.5,17.8]]},{"name":"Sub-Saharan Africa","men":[[0.6,0.5,0.7],[0.9,0.8,1.1],[1.4,1.2,1.6],[2.3,1.9,2.7],[3.3,2.7,3.9],[5.2,4.1,6.3],[9.7,7.7,11.9]],"women":[[1.3,1.1,1.5],[1.9,1.6,2.2],[2.8,2.3,3.3],[4.5,3.7,5.3],[6.7,5.5,8.0],[10.4,8.4,12.7],[19.8,15.7,24.3]]},{"name":"USA","men":[[0.8,0.7,1.0],[1.3,1.1,1.5],[2.3,1.9,2.6],[4.0,3.4,4.8],[7.1,5.8,8.5],[12.1,9.7,14.8],[25.0,19.8,30.7]],"women":[[0.6,0.5,0.7],[1.1,0.9,1.3],[2.0,1.7,2.4],[3.8,3.2,4.5],[7.2,5.9,8.7],[13.0,10.4,15.9],[29.1,23.1,35.8]]}]};
+const ages=DATA.ages, regions=DATA.regions;
+const max=40, plotWidth=540, center=270, half=258;
+const axis=document.getElementById("axis");
+const rows=document.getElementById("rows");
+const controls=document.getElementById("age-controls");
+const info=document.getElementById("point-info");
+let selectedAge=5, selectedRegion=null;
+function addAxis(){
+  [0,5,10,15,20,25,30,35,40].forEach(v=>{
+    if(v===0){
+      const t=document.createElement("span");t.textContent="0";t.style.left=center+"px";axis.appendChild(t);
+    }else{
+      const l=document.createElement("span");l.textContent=String(v);l.style.left=(center-(v/max)*half)+"px";axis.appendChild(l);
+      const r=document.createElement("span");r.textContent=String(v);r.style.left=(center+(v/max)*half)+"px";axis.appendChild(r);
+    }
+  });
+}
+function renderControls(){
+  ages.forEach((age,i)=>{
+    const b=document.createElement("button");b.className="age-btn";b.type="button";b.textContent=age;
+    b.setAttribute("aria-pressed",String(i===selectedAge));
+    b.addEventListener("click",()=>{selectedAge=i;selectedRegion=null;renderRows();info.style.display="none";updateControls();});
+    controls.appendChild(b);
+  });
+}
+function updateControls(){Array.from(controls.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selectedAge)));}
+function renderRows(){
+  rows.innerHTML="";
+  regions.forEach((r,i)=>{
+    const row=document.createElement("div");row.className="data-row";
+    const label=document.createElement("div");label.className="region";label.textContent=r.name;
+    const scroller=document.createElement("div");scroller.className="plot-scroll";
+    const inner=document.createElement("div");inner.className="plot-inner";
+    const plot=document.createElement("div");plot.className="plot-row"+(selectedRegion===i?" selected":"");
+    const m=r.men[selectedAge][0],w=r.women[selectedAge][0];
+    const bm=document.createElement("div");bm.className="bar bar-men";bm.style.left=(center-(m/max)*half)+"px";bm.style.width=((m/max)*half)+"px";
+    const bw=document.createElement("div");bw.className="bar bar-women";bw.style.left=center+"px";bw.style.width=((w/max)*half)+"px";
+    const hit=document.createElement("button");hit.className="hit";hit.type="button";hit.setAttribute("aria-label","Show "+r.name+" estimates");hit.addEventListener("click",()=>showInfo(i));
+    plot.append(bm,bw,hit);inner.appendChild(plot);scroller.appendChild(inner);row.append(label,scroller);rows.appendChild(row);
+  });
+  const viewports=rows.querySelectorAll(".plot-scroll");
+  const header=document.getElementById("axis-scroll");
+  // Start with the zero line at the center of the visible plot area.
+  const initialOffset=Math.max(0,center-header.clientWidth/2);
+  header.scrollLeft=initialOffset;
+  viewports.forEach(v=>{v.scrollLeft=initialOffset;});
+  viewports.forEach(v=>v.addEventListener("scroll",()=>{
+    if(header.scrollLeft!==v.scrollLeft)header.scrollLeft=v.scrollLeft;
+    viewports.forEach(other=>{if(other!==v && other.scrollLeft!==v.scrollLeft)other.scrollLeft=v.scrollLeft;});
+  }));
+  header.onscroll=()=>{
+    viewports.forEach(v=>{if(v.scrollLeft!==header.scrollLeft)v.scrollLeft=header.scrollLeft;});
+  };
+}
+function showInfo(i){
+  selectedRegion=i;renderRows();
+  const r=regions[i],m=r.men[selectedAge],w=r.women[selectedAge];
+  info.innerHTML='<div class="info-title">'+r.name+' · Age '+ages[selectedAge]+'</div>'+
+    '<div class="info-grid">'+
+    '<div><div class="men-text">Men</div><div class="info-value">'+m[0].toFixed(1)+'%</div><div class="info-range">('+m[1].toFixed(1)+'–'+m[2].toFixed(1)+'%)</div></div>'+
+    '<div><div class="women-text">Women</div><div class="info-value">'+w[0].toFixed(1)+'%</div><div class="info-range">('+w[1].toFixed(1)+'–'+w[2].toFixed(1)+'%)</div></div>'+
+    '</div><div class="note">Values in parentheses indicate the lower and upper bounds of the uncertainty range reported in the original study.</div>';
+  info.style.display="block";
+}
+addAxis();renderControls();renderRows();
+})();
+</script>
+</body>
+</html>
