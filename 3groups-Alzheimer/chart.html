@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sex-Specific Distribution Across the Alzheimer's Disease Continuum</title>
+<style>
+:root{--men:#176f8d;--women:#d94f83;--pre:#9ccfd0;--pro:#e9a23b;--dem:#b83b4b}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#fff;color:#252525;font-family:Arial,Helvetica,sans-serif}
+h1{text-align:center;font-size:clamp(20px,2.4vw,34px);margin:0 auto 12px;line-height:1.2}
+.layout{max-width:1300px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.pie-section{display:flex;flex-direction:column;align-items:center;min-width:0}
+.pie{width:100%;max-width:540px;height:auto;display:block}
+.slice{stroke:#fff;stroke-width:7;cursor:pointer;transition:opacity .2s,filter .2s,stroke-width .2s}
+.slice:hover,.slice:focus{stroke-width:11;filter:brightness(1.05);outline:none}
+.slice.selected{stroke-width:10;filter:brightness(1.04)}
+.pct{font-weight:700;fill:#202b36;text-anchor:middle;pointer-events:none}
+.total{text-align:center;font-size:clamp(15px,1.5vw,21px);line-height:1.25;margin:-10px auto 0}
+.total strong{display:block;text-align:center;margin-top:3px;font-size:1.12em}
+.hint{text-align:center;color:#667085;font-size:13px;line-height:1.3;margin:7px auto 0;max-width:520px}
+.stages{min-width:0}
+.stage{margin:0 0 18px;cursor:pointer;transition:opacity .2s}
+.stage:last-of-type{margin-bottom:10px}
+.stage.dim{opacity:.27}
+.stage.active{opacity:1}
+.stage h2{font-size:clamp(20px,1.8vw,27px);margin:0 0 8px}
+.bar{height:48px;width:100%;display:flex;gap:4px}
+.part{display:flex;align-items:center;justify-content:center;color:white;font-size:clamp(16px,1.6vw,23px);font-weight:700;min-width:0}
+.men{background:var(--men)}.women{background:var(--women)}
+.info{display:none;margin-top:8px;padding:10px 13px;border:1.5px solid #cbd4df;border-radius:7px;background:#f8fafc;color:#273444;font-size:14px;line-height:1.35}
+.info.show{display:block}
+.info strong{display:block;font-size:17px;margin-bottom:3px}
+.range{font-weight:700;margin-bottom:5px}
+.note{font-size:12px;color:#4b5563}
+.footer{max-width:1300px;margin:12px auto 0;display:flex;justify-content:center;align-items:center}
+.legend{display:flex;justify-content:center;align-items:center;gap:34px;font-size:21px}
+.legend span:first-child{color:var(--men)}.legend span:last-child{color:var(--women)}
+@media(max-width:850px){
+ body{padding:10px}
+ h1{font-size:19px;margin-bottom:5px}
+ .layout{grid-template-columns:1fr;gap:5px;max-width:560px}
+ .pie-section{gap:0}
+ .pie{width:min(58vw,230px);max-height:225px;margin-bottom:-35px}
+ .total{font-size:13px;margin-top:0}
+ .total strong{font-size:16px;margin-top:2px}
+ .hint{font-size:10px;margin:4px auto 7px;max-width:360px}
+ .stages{width:100%}
+ .stage{margin:0 0 8px}
+ .stage:last-of-type{margin-bottom:5px}
+ .stage h2{font-size:15px;margin:0 0 4px}
+ .bar{height:31px;gap:3px}
+ .part{font-size:14px}
+ .info{margin-top:5px;padding:7px 9px;font-size:11px;line-height:1.25}
+ .info strong{font-size:14px;margin-bottom:2px}
+ .range{margin-bottom:3px}
+ .note{font-size:9px}
+ .footer{margin:6px auto 0}
+ .legend{font-size:15px;gap:28px}
+}
+@media(max-width:380px){
+ body{padding:7px}
+ h1{font-size:17px}
+ .pie{width:min(54vw,205px);max-height:205px}
+ .stage{margin-bottom:6px}
+ .bar{height:28px}
+ .part{font-size:12px}
+ .hint{font-size:9px}
+ .info{font-size:10px}
+ .note{font-size:8px}
+}
+/* Desktop adjustments */
+@media(min-width:851px){
+ .layout{
+  align-items:start;
+ }
+ .total{
+  margin-top:-35px;
+ }
+ .hint{
+  margin-top:3px;
+ }
+ .stages .legend{
+  width:100%;
+  justify-content:center;
+  margin:14px auto 10px;
+  font-size:21px;
+  gap:34px;
+ }
+ .info{
+  max-width:560px;
+  width:100%;
+  margin:0 auto;
+  text-align:center;
+ }
+ .pie-section{
+  transform:translateY(-75px);
+ }
+}
+</style>
+</head>
+<body>
+<h1>Sex-Specific Distribution Across the Alzheimer's Disease Continuum by Disease Stage (2020)</h1>
+<main class="layout">
+<section class="pie-section">
+<svg class="pie" viewBox="0 0 800 790" role="img" aria-label="Distribution across Alzheimer's disease stages">
+<path id="preclinical" class="slice" fill="var(--pre)" tabindex="0" role="button" aria-label="Preclinical AD, 75.7 percent"/>
+<path id="prodromal" class="slice" fill="var(--pro)" tabindex="0" role="button" aria-label="Prodromal AD, 16.6 percent"/>
+<path id="dementia" class="slice" fill="var(--dem)" tabindex="0" role="button" aria-label="AD dementia, 7.8 percent"/>
+<text class="pct" x="555" y="520" font-size="40">75.7%</text>
+<text class="pct" x="235" y="300" font-size="27">16.6%</text>
+<text class="pct" x="345" y="190" font-size="26">7.8%</text>
+</svg>
+<div class="total">Estimated total across the Alzheimer's disease continuum:<strong>416.4 million individuals</strong></div>
+<p class="hint">Select a pie-chart segment to highlight the corresponding estimate and display its uncertainty range.</p>
+</section>
+<section class="stages">
+<div class="stage dim" data-stage="preclinical" tabindex="0" role="button">
+<h2 style="color:var(--pre)">Preclinical AD</h2>
+<div class="bar"><div class="part men" style="width:47.7%">47.7%</div><div class="part women" style="width:52.3%">52.3%</div></div>
+</div>
+<div class="stage dim" data-stage="prodromal" tabindex="0" role="button">
+<h2 style="color:var(--pro)">Prodromal AD</h2>
+<div class="bar"><div class="part men" style="width:42.8%">42.8%</div><div class="part women" style="width:57.2%">57.2%</div></div>
+</div>
+<div class="stage dim" data-stage="dementia" tabindex="0" role="button">
+<h2 style="color:var(--dem)">AD dementia</h2>
+<div class="bar"><div class="part men" style="width:35.3%">35.3%</div><div class="part women" style="width:64.7%">64.7%</div></div>
+</div>
+  <div class="legend">
+  <span>Men</span>
+  <span>Women</span>
+</div>
+<div class="info" id="info" aria-live="polite">
+<strong id="infoTitle"></strong>
+<div class="range" id="infoRange"></div>
+<div class="note">Values in parentheses indicate the lower and upper bounds of the uncertainty range reported in the original study.</div>
+</div>
+</section>
+</main>
+<script>
+const values={
+ preclinical:{value:75.7,title:"Preclinical AD",range:"(257.9–375.9 million)"},
+ prodromal:{value:16.6,title:"Prodromal AD",range:"(42.3–109.6 million)"},
+ dementia:{value:7.8,title:"AD dementia",range:"(26.3–39.0 million)"}
+};
+function sector(cx,cy,r,start,end){
+ const rad=d=>d*Math.PI/180;
+ const x1=cx+r*Math.cos(rad(start)),y1=cy+r*Math.sin(rad(start));
+ const x2=cx+r*Math.cos(rad(end)),y2=cy+r*Math.sin(rad(end));
+ const large=end-start>180?1:0;
+ return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+}
+let angle=-90;
+Object.entries(values).forEach(([key,item])=>{
+ const end=angle+item.value*3.6;
+ document.getElementById(key).setAttribute("d",sector(400,390,260,angle,end));
+ angle=end;
+});
+function selectStage(key){
+ document.querySelectorAll(".slice").forEach(el=>{
+  const active=el.id===key;
+  el.classList.toggle("selected",active);
+  el.style.opacity=active?"1":".35";
+  el.setAttribute("aria-pressed",active?"true":"false");
+ });
+ document.querySelectorAll(".stage").forEach(el=>{
+  const active=el.dataset.stage===key;
+  el.classList.toggle("active",active);
+  el.classList.toggle("dim",!active);
+ });
+ document.getElementById("infoTitle").textContent=values[key].title+" uncertainty range";
+ document.getElementById("infoRange").textContent=values[key].range;
+ document.getElementById("info").classList.add("show");
+}
+document.querySelectorAll(".slice").forEach(el=>{
+ el.addEventListener("click",()=>selectStage(el.id));
+ el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectStage(el.id)}});
+});
+document.querySelectorAll(".stage").forEach(el=>{
+ el.addEventListener("click",()=>selectStage(el.dataset.stage));
+ el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectStage(el.dataset.stage)}});
+});
+</script>
+</body>
+</html>
