@@ -1,19 +1,26 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Global Age-Specific Prevalence of Preclinical Alzheimer's Disease</title>
+
 <style>
-  * { box-sizing: border-box; }
-  body {
+* {
+    box-sizing: border-box;
+}
+
+body {
     margin: 0;
     padding: 14px 10px 24px;
     background: #fff;
     color: #344054;
     font-family: Arial, Helvetica, sans-serif;
-  }
-  h1 {
+}
+
+h1 {
     margin: 8px auto 10px;
     max-width: 900px;
     text-align: center;
@@ -21,137 +28,501 @@
     line-height: 1.3;
     font-weight: 600;
     color: #222;
-  }
-  #chart-wrap { width: 100%; max-width: 1000px; margin: 0 auto; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .axis { stroke: #AAB4BF; stroke-width: 1.2; }
-  .grid { stroke: #E8EDF2; stroke-width: 1; }
-  .tick { fill: #475467; font-size: 13px; }
-  .axis-title { fill: #344054; font-size: 14px; }
-  .series-men { fill: none; stroke: #176B87; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
-  .series-women { fill: none; stroke: #D45A8A; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
-  .point { stroke: #fff; stroke-width: 1.7; cursor: pointer; }
-  .point:focus { stroke: #202b38; stroke-width: 3; outline: none; }
-  .legend { font-size: 14px; fill: #344054; }
-  #point-info {
-    display: none;
-    width: min(94%, 520px);
-    margin: 12px auto 0;
-    padding: 13px 16px;
-    border: 1px solid #D0D5DD;
-    border-radius: 9px;
-    background: #F8FAFC;
-    color: #344054;
-    font-size: 15px;
+}
+
+#chart-wrap {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+}
+
+svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.axis {
+    stroke: #AAB4BF;
+    stroke-width: 1.2;
+}
+
+.grid {
+    stroke: #E8EDF2;
+    stroke-width: 1;
+}
+
+.tick {
+    fill: #475467;
+    font-size: 13px;
+}
+
+.axis-title {
+    fill: #344054;
+    font-size: 14px;
+}
+
+.series-men {
+    fill: none;
+    stroke: #176B87;
+    stroke-width: 3.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.series-women {
+    fill: none;
+    stroke: #D45A8A;
+    stroke-width: 3.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.point {
+    stroke: #fff;
+    stroke-width: 1.7;
+    cursor: pointer;
+}
+
+.point:focus {
+    stroke: #202b38;
+    stroke-width: 3;
+    outline: none;
+}
+
+.point.selected {
+    stroke: #202b38;
+    stroke-width: 3;
+}
+
+.legend {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.hint {
+    margin: 9px auto 0;
+    text-align: center;
+    color: #667085;
+    font-size: 12px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.credit {
+    margin: 9px auto 0;
+    text-align: center;
+    color: #667085;
+    font-size: 12px;
     line-height: 1.7;
-  }
-  #point-info strong { color: #202b38; }
-  .men-text { color: #176B87; font-weight: 700; }
-  .women-text { color: #D45A8A; font-weight: 700; }
-  .hint { margin: 9px auto 0; text-align: center; color: #667085; font-size: 12px; }
+    font-weight: 400;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.credit a {
+    color: #0563C1;
+    text-decoration: underline;
+    font-weight: 400;
+}
+
+
+.credit a:hover {
+    text-decoration: underline;
+}
+
+/* Information popup */
+
+#tooltip {
+    display: none;
+    pointer-events: none;
+}
+
+.tooltip-box {
+    fill: #ffffff;
+    stroke: #B8C2CC;
+    stroke-width: 1.2;
+    rx: 9;
+    filter: drop-shadow(0px 2px 5px rgba(0,0,0,0.13));
+}
+
+.tooltip-title {
+    fill: #202b38;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.tooltip-men {
+    fill: #176B87;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tooltip-women {
+    fill: #D45A8A;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tooltip-value {
+    fill: #344054;
+    font-size: 14px;
+}
 </style>
 </head>
+
 <body>
-<h1>Global Age-Specific Prevalence of Preclinical Alzheimer's Disease</h1>
+
+<h1>
+Global Age-Specific Prevalence of Preclinical Alzheimer's Disease
+</h1>
+
 <div id="chart-wrap">
-<svg id="chart" viewBox="0 0 1000 610" role="img" aria-label="Interactive line chart of preclinical Alzheimer's disease prevalence by age group">
-  <g id="grid-lines"></g>
-  <g id="axes"></g>
-  <g id="series"></g>
-  <g id="labels"></g>
+
+<svg id="chart"
+     viewBox="0 0 1000 610"
+     role="img"
+     aria-label="Interactive line chart of preclinical Alzheimer's disease prevalence by age group">
+
+    <g id="grid-lines"></g>
+    <g id="axes"></g>
+    <g id="series"></g>
+    <g id="labels"></g>
+
+    <g id="tooltip">
+        <rect class="tooltip-box"
+              x="0" y="0"
+              width="190" height="100"
+              rx="9"></rect>
+
+        <text id="tooltip-title"
+              class="tooltip-title"
+              x="12" y="23"></text>
+
+        <text class="tooltip-men"
+              x="12" y="51">Men</text>
+
+        <text id="tooltip-men-value"
+              class="tooltip-value"
+              x="62" y="51"></text>
+
+        <text class="tooltip-women"
+              x="12" y="76">Women</text>
+
+        <text id="tooltip-women-value"
+              class="tooltip-value"
+              x="75" y="76"></text>
+    </g>
+
 </svg>
+
 </div>
-<div class="hint">Tap any data point to display the prevalence values for that age group.</div>
-<div id="point-info" aria-live="polite"></div>
+
+<div class="hint">
+Tap any data point to display prevalence values for both sexes in that age group.
+</div>
+
+<div class="credit">
+    Made by Arvid Hakimi<br>
+    ORCID:
+    <a href="https://orcid.org/0000-0002-5385-3010"
+       target="_blank"
+       rel="noopener noreferrer">
+        0000-0002-5385-3010
+    </a>
+</div>
 
 <script>
 (function () {
-  "use strict";
-  var ages = ["50–54", "55–59", "60–64", "65–69", "70–74", "75–79", "80–84", "85–89", "90+"];
-  var men = [12.0, 14.7, 16.5, 19.4, 22.4, 24.4, 23.4, 18.8, 13.6];
-  var women = [12.0, 14.7, 16.5, 19.3, 22.2, 23.9, 22.2, 16.1, 7.5];
+"use strict";
 
-  var svgNS = "http://www.w3.org/2000/svg";
-  var grid = document.getElementById("grid-lines");
-  var axes = document.getElementById("axes");
-  var series = document.getElementById("series");
-  var labels = document.getElementById("labels");
-  var info = document.getElementById("point-info");
+var ages = [
+    "50–54", "55–59", "60–64",
+    "65–69", "70–74", "75–79",
+    "80–84", "85–89", "90+"
+];
 
-  var left = 85, right = 965, top = 45, bottom = 500;
-  var plotW = right - left, plotH = bottom - top;
+var men = [
+    12.0, 14.7, 16.5,
+    19.4, 22.4, 24.4,
+    23.4, 18.8, 13.6
+];
 
-  function make(tag, attrs, parent, textContent) {
+var women = [
+    12.0, 14.7, 16.5,
+    19.3, 22.2, 23.9,
+    22.2, 16.1, 7.5
+];
+
+var svgNS = "http://www.w3.org/2000/svg";
+
+var grid = document.getElementById("grid-lines");
+var axes = document.getElementById("axes");
+var series = document.getElementById("series");
+var labels = document.getElementById("labels");
+
+var tooltip = document.getElementById("tooltip");
+var tooltipTitle = document.getElementById("tooltip-title");
+var tooltipMen = document.getElementById("tooltip-men-value");
+var tooltipWomen = document.getElementById("tooltip-women-value");
+
+var left = 85;
+var right = 965;
+var top = 45;
+var bottom = 500;
+
+var plotW = right - left;
+var plotH = bottom - top;
+
+var menPoints = [];
+var womenPoints = [];
+
+function make(tag, attrs, parent, textContent) {
     var el = document.createElementNS(svgNS, tag);
-    Object.keys(attrs || {}).forEach(function (key) { el.setAttribute(key, attrs[key]); });
-    if (textContent !== undefined) el.textContent = textContent;
+
+    Object.keys(attrs || {}).forEach(function (key) {
+        el.setAttribute(key, attrs[key]);
+    });
+
+    if (textContent !== undefined) {
+        el.textContent = textContent;
+    }
+
     parent.appendChild(el);
     return el;
-  }
+}
 
-  function xPos(i) { return left + (plotW * i / (ages.length - 1)); }
-  function yPos(v) { return bottom - (v / 30) * plotH; }
+function xPos(i) {
+    return left + (plotW * i / (ages.length - 1));
+}
 
-  for (var v = 0; v <= 30; v += 5) {
+function yPos(v) {
+    return bottom - (v / 30) * plotH;
+}
+
+/* Grid and Y-axis labels */
+
+for (var v = 0; v <= 30; v += 5) {
+
     var y = yPos(v);
-    make("line", { x1: left, y1: y, x2: right, y2: y, "class": "grid" }, grid);
-    make("text", { x: left - 15, y: y + 5, "text-anchor": "end", "class": "tick" }, labels, String(v));
-  }
 
-  make("line", { x1: left, y1: top, x2: left, y2: bottom, "class": "axis" }, axes);
-  make("line", { x1: left, y1: bottom, x2: right, y2: bottom, "class": "axis" }, axes);
+    make("line", {
+        x1: left,
+        y1: y,
+        x2: right,
+        y2: y,
+        "class": "grid"
+    }, grid);
 
-  ages.forEach(function (age, i) {
+    make("text", {
+        x: left - 15,
+        y: y + 5,
+        "text-anchor": "end",
+        "class": "tick"
+    }, labels, String(v));
+}
+
+/* Axes */
+
+make("line", {
+    x1: left,
+    y1: top,
+    x2: left,
+    y2: bottom,
+    "class": "axis"
+}, axes);
+
+make("line", {
+    x1: left,
+    y1: bottom,
+    x2: right,
+    y2: bottom,
+    "class": "axis"
+}, axes);
+
+/* X-axis labels */
+
+ages.forEach(function (age, i) {
+
     var x = xPos(i);
-    make("line", { x1: x, y1: bottom, x2: x, y2: bottom + 5, "class": "axis" }, axes);
-    make("text", { x: x, y: bottom + 25, "text-anchor": "middle", "class": "tick" }, labels, age);
-  });
 
-  make("text", { x: (left + right) / 2, y: 570, "text-anchor": "middle", "class": "axis-title" }, labels, "Age group");
-  var yTitle = make("text", { x: 23, y: (top + bottom) / 2, "text-anchor": "middle", "class": "axis-title", transform: "rotate(-90 23 " + ((top + bottom) / 2) + ")" }, labels, "Prevalence (%)");
+    make("line", {
+        x1: x,
+        y1: bottom,
+        x2: x,
+        y2: bottom + 5,
+        "class": "axis"
+    }, axes);
 
-  function drawLine(values, className) {
-    var pts = values.map(function (value, i) { return xPos(i) + "," + yPos(value); }).join(" ");
-    make("polyline", { points: pts, "class": className }, series);
-  }
-  drawLine(men, "series-men");
-  drawLine(women, "series-women");
+    make("text", {
+        x: x,
+        y: bottom + 25,
+        "text-anchor": "middle",
+        "class": "tick"
+    }, labels, age);
+});
 
-  function showAge(i) {
-    info.innerHTML =
-      "<strong>Age group: " + ages[i] + "</strong><br>" +
-      '<span class="men-text">Men:</span> ' + men[i].toFixed(1) + "%<br>" +
-      '<span class="women-text">Women:</span> ' + women[i].toFixed(1) + "%";
-    info.style.display = "block";
-  }
+/* Axis titles */
 
-  [men, women].forEach(function (values, seriesIndex) {
-    values.forEach(function (value, i) {
-      var circle = make("circle", {
-        cx: xPos(i), cy: yPos(value), r: 7,
-        fill: seriesIndex === 0 ? "#176B87" : "#D45A8A",
-        "class": "point",
-        tabindex: "0",
-        role: "button",
-        "aria-label": (seriesIndex === 0 ? "Men " : "Women ") + ages[i] + " " + value + " percent"
-      }, series);
-      circle.addEventListener("click", function () { showAge(i); });
-      circle.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          showAge(i);
-        }
-      });
+make("text", {
+    x: (left + right) / 2,
+    y: 570,
+    "text-anchor": "middle",
+    "class": "axis-title"
+}, labels, "Age group");
+
+make("text", {
+    x: 23,
+    y: (top + bottom) / 2,
+    "text-anchor": "middle",
+    "class": "axis-title",
+    transform: "rotate(-90 23 " + ((top + bottom) / 2) + ")"
+}, labels, "Prevalence (%)");
+
+/* Lines */
+
+function drawLine(values, className) {
+
+    var pts = values.map(function (value, i) {
+        return xPos(i) + "," + yPos(value);
+    }).join(" ");
+
+    make("polyline", {
+        points: pts,
+        "class": className
+    }, series);
+}
+
+drawLine(men, "series-men");
+drawLine(women, "series-women");
+
+/* Legend: top right */
+
+make("text", {
+    x: 850,
+    y: 22,
+    "text-anchor": "end",
+    "class": "legend",
+    fill: "#176B87"
+}, labels, "Men");
+
+make("text", {
+    x: 965,
+    y: 22,
+    "text-anchor": "end",
+    "class": "legend",
+    fill: "#D45A8A"
+}, labels, "Women");
+
+/* Show information for both sexes */
+
+function showAge(i) {
+
+    menPoints.forEach(function (point, index) {
+        point.classList.toggle("selected", index === i);
+        point.setAttribute("r", index === i ? 9 : 7);
     });
-  });
 
-  make("line", { x1: 395, y1: 20, x2: 425, y2: 20, stroke: "#176B87", "stroke-width": 3.2 }, labels);
-  make("circle", { cx: 410, cy: 20, r: 5, fill: "#176B87" }, labels);
-  make("text", { x: 433, y: 25, "class": "legend" }, labels, "Men");
-  make("line", { x1: 510, y1: 20, x2: 540, y2: 20, stroke: "#D45A8A", "stroke-width": 3.2 }, labels);
-  make("circle", { cx: 525, cy: 20, r: 5, fill: "#D45A8A" }, labels);
-  make("text", { x: 548, y: 25, "class": "legend" }, labels, "Women");
+    womenPoints.forEach(function (point, index) {
+        point.classList.toggle("selected", index === i);
+        point.setAttribute("r", index === i ? 9 : 7);
+    });
+
+    tooltipTitle.textContent = "Age group: " + ages[i];
+    tooltipMen.textContent = men[i].toFixed(1) + "%";
+    tooltipWomen.textContent = women[i].toFixed(1) + "%";
+
+    var x = xPos(i);
+    var y = (yPos(men[i]) + yPos(women[i])) / 2;
+
+    var boxWidth = 190;
+    var boxHeight = 100;
+    var gap = 14;
+
+    var popupX;
+
+    if (x + gap + boxWidth <= 985) {
+        popupX = x + gap;
+    } else {
+        popupX = x - gap - boxWidth;
+    }
+
+    var popupY = y - boxHeight / 2;
+
+    if (popupY < 30) {
+        popupY = 30;
+    }
+
+    if (popupY + boxHeight > 520) {
+        popupY = 520 - boxHeight;
+    }
+
+    tooltip.setAttribute(
+        "transform",
+        "translate(" + popupX + " " + popupY + ")"
+    );
+
+    tooltip.style.display = "block";
+}
+
+/* Interactive points */
+
+[men, women].forEach(function (values, seriesIndex) {
+
+    values.forEach(function (value, i) {
+
+        var circle = make("circle", {
+            cx: xPos(i),
+            cy: yPos(value),
+            r: 7,
+            fill: seriesIndex === 0 ? "#176B87" : "#D45A8A",
+            "class": "point",
+            tabindex: "0",
+            role: "button",
+            "aria-label":
+                (seriesIndex === 0 ? "Men " : "Women ") +
+                ages[i] + " " + value + " percent"
+        }, series);
+
+        circle.addEventListener("click", function () {
+            showAge(i);
+        });
+
+        circle.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                showAge(i);
+            }
+        });
+
+        if (seriesIndex === 0) {
+            menPoints.push(circle);
+        } else {
+            womenPoints.push(circle);
+        }
+    });
+});
+/* Close tooltip when clicking outside data points */
+
+document.getElementById("chart").addEventListener("click", function (event) {
+
+    if (!event.target.classList.contains("point")) {
+        tooltip.style.display = "none";
+
+        menPoints.forEach(function (point) {
+            point.classList.remove("selected");
+            point.setAttribute("r", 7);
+        });
+
+        womenPoints.forEach(function (point) {
+            point.classList.remove("selected");
+            point.setAttribute("r", 7);
+        });
+    }
+
+});
 }());
 </script>
+
 </body>
 </html>
