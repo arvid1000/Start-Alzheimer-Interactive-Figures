@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mendelian Inheritance Simulator</title>
+<style>
+:root {
+  --purple: #7040A0;
+  --green: #239B62;
+  --red: #DC493F;
+  --grey: #777;
+  --light-grey: #F1F1F3;
+  --border: #E5E5E8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 14px;
+  background: #fff;
+  color: #242424;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.container {
+  max-width: 760px;
+  margin: auto;
+}
+h1 {
+  text-align: center;
+  font-size: 25px;
+  color: #000;
+  margin: 5px 0 7px;
+}
+.subtitle {
+  text-align: center;
+  color: var(--grey);
+  font-size: 12px;
+  margin-bottom: 24px;
+}
+.mode-selector {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 25px;
+}
+.mode {
+  flex: 1;
+  max-width: 230px;
+  padding: 13px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--light-grey);
+  color: #666;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s;
+}
+.mode.active {
+  background: #E9E0F2;
+  color: var(--purple);
+  border-color: #CDB8E0;
+}
+.parents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 530px;
+  margin: auto;
+}
+.parent {
+  text-align: center;
+  min-width: 0;
+}
+.parent h2 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.person {
+  width: 100%;
+  max-width: 125px;
+  height: 145px;
+  display: block;
+  margin: auto;
+}
+.person path, .person circle {
+  fill: var(--green);
+  transition: fill .2s;
+}
+.person.affected path, .person.affected circle {
+  fill: var(--red);
+}
+.genotype-label {
+  display: inline-block;
+  margin: 5px 0 9px;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 18px;
+  background: #E7F5ED;
+  color: var(--green);
+}
+.genotype-label.affected {
+  background: #FCEAE8;
+  color: var(--red);
+}
+.parent select {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  margin: 0 auto;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font-size: 15px;
+  text-align: center;
+}
+.status {
+  min-height: 18px;
+  margin-top: 7px;
+  color: var(--grey);
+  font-size: 12px;
+}
+.section-title {
+  text-align: center;
+  font-size: 17px;
+  font-weight: bold;
+  margin: 30px 0 16px;
+}
+.children {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.child {
+  text-align: center;
+  min-width: 0;
+  padding: 9px 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.child svg {
+  display: block;
+  width: 100%;
+  max-width: 75px;
+  height: 105px;
+  margin: auto;
+}
+.child svg path, .child svg circle {
+  fill: var(--green);
+}
+.child.affected svg path, .child.affected svg circle {
+  fill: var(--red);
+}
+.child-genotype {
+  font-size: 17px;
+  font-weight: bold;
+  margin-top: 4px;
+  color: var(--green);
+}
+.child.affected .child-genotype {
+  color: var(--red);
+}
+.child-status {
+  min-height: 28px;
+  font-size: 11px;
+  color: var(--grey);
+  margin-top: 4px;
+}
+.results {
+  margin-top: 24px;
+  padding: 17px;
+  border-radius: 11px;
+  background: #F3F3F4;
+}
+.results h3 {
+  text-align: center;
+  font-size: 16px;
+  margin: 0 0 15px;
+}
+.probability {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.probability-item {
+  padding: 12px 8px;
+  background: #fff;
+  border-radius: 8px;
+  text-align: center;
+}
+.probability-item span {
+  display: block;
+  color: var(--grey);
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+.probability-item strong {
+  font-size: 25px;
+  color: var(--green);
+}
+.probability-item.risk strong {
+  color: var(--red);
+}
+.result-note {
+  text-align: center;
+  color: var(--grey);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 13px 0 0;
+}
+.guide {
+  text-align: center;
+  color: #888;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 24px auto 16px;
+  max-width: 590px;
+}
+.footer {
+  text-align: center;
+  color: #888;
+  font-size: 11px;
+  line-height: 2;
+  margin-top: 18px;
+}
+@media (max-width: 420px) {
+  body { padding: 19px 10px; }
+  h1 { font-size: 21px; }
+  .mode { font-size: 12px; }
+  .parents { gap: 9px; }
+  .person { height: 125px; }
+  .children { gap: 5px; }
+  .child { padding: 7px 1px; }
+  .child svg { height: 85px; }
+  .child-genotype { font-size: 15px; }
+  .child-status { font-size: 10px; }
+  .probability { gap: 7px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Mendelian Inheritance Simulator</h1>
+<div class="subtitle">Explore autosomal dominant and recessive inheritance</div>
+
+<div class="mode-selector">
+  <button class="mode active" id="dominantBtn" onclick="setMode('dominant')">Autosomal Dominant</button>
+  <button class="mode" id="recessiveBtn" onclick="setMode('recessive')">Autosomal Recessive</button>
+</div>
+
+<div class="parents">
+  <div class="parent">
+    <h2>Father</h2>
+    <svg class="person" id="fatherPerson" viewBox="0 0 100 150" aria-label="Father">
+      <circle cx="50" cy="15" r="13"/>
+      <path d="M28 34 Q50 27 72 34 L79 91 Q80 100 70 100 L67 62 L67 140 Q67 148 58 148 Q50 148 50 140 L50 92 L46 140 Q46 148 38 148 Q29 148 30 140 L31 62 L28 100 Q18 100 20 91 Z"/>
+    </svg>
+    <div class="genotype-label" id="fatherLabel">Aa</div>
+    <select id="fatherSelect" aria-label="Father genotype" onchange="updateSimulation()">
+      <option value="AA">AA</option>
+      <option value="Aa" selected>Aa</option>
+      <option value="aa">aa</option>
+    </select>
+    <div class="status" id="fatherStatus">Affected</div>
+  </div>
+
+  <div class="parent">
+    <h2>Mother</h2>
+    <svg class="person" id="motherPerson" viewBox="0 0 100 150" aria-label="Mother">
+      <circle cx="50" cy="15" r="13"/>
+      <path d="M30 35 Q50 28 70 35 L81 92 Q83 101 73 101 L67 64 L68 140 Q68 148 59 148 Q50 148 50 140 L50 94 L45 140 Q45 148 37 148 Q28 148 29 140 L32 64 L27 101 Q17 101 19 92 Z"/>
+    </svg>
+    <div class="genotype-label" id="motherLabel">aa</div>
+    <select id="motherSelect" aria-label="Mother genotype" onchange="updateSimulation()">
+      <option value="AA">AA</option>
+      <option value="Aa">Aa</option>
+      <option value="aa" selected>aa</option>
+    </select>
+    <div class="status" id="motherStatus">Unaffected</div>
+  </div>
+</div>
+
+<div class="section-title">Possible Offspring Genotypes</div>
+<div class="children" id="children"></div>
+
+<div class="results">
+  <h3>Probability in Each Pregnancy</h3>
+  <div class="probability">
+    <div class="probability-item risk">
+      <span>Probability of being affected</span>
+      <strong id="affectedProbability">50%</strong>
+    </div>
+    <div class="probability-item">
+      <span>Probability of being unaffected</span>
+      <strong id="unaffectedProbability">50%</strong>
+    </div>
+  </div>
+  <div class="result-note" id="resultNote"></div>
+</div>
+
+<div class="guide">
+  Select the inheritance pattern. Then choose the genotype of each parent.
+  The offspring genotypes and the probability of disease in each pregnancy
+  will update automatically. Green indicates unaffected individuals;
+  red indicates affected individuals. In recessive inheritance, carriers
+  are unaffected.
+</div>
+
+<div class="footer">
+  Made by Arvid Hakimi<br>
+  ORCID: <a href="https://orcid.org/0000-0002-5385-3010" target="_blank" rel="noopener noreferrer">0000-0002-5385-3010</a>
+</div>
+
+</div>
+
+<script>
+let mode = "dominant";
+
+const childSVG = `
+<svg viewBox="0 0 100 145" aria-label="Male offspring">
+  <circle cx="50" cy="14" r="13"/>
+  <path d="M28 33 Q50 26 72 33 L79 90 Q80 99 70 99 L67 62 L67 137 Q67 145 58 145 Q50 145 50 137 L50 92 L46 137 Q46 145 38 145 Q29 145 30 137 L31 62 L28 99 Q18 99 20 90 Z"/>
+</svg>`;
+
+function isAffected(genotype) {
+  if (mode === "dominant") return genotype.includes("A");
+  return genotype === "aa";
+}
+
+function isCarrier(genotype) {
+  return mode === "recessive" && genotype === "Aa";
+}
+
+function phenotype(genotype) {
+  if (isAffected(genotype)) return "Affected";
+  if (isCarrier(genotype)) return "Unaffected · Carrier";
+  return "Unaffected";
+}
+
+function gametes(genotype) {
+  return genotype.split("");
+}
+
+function combine(a, b) {
+  return [a, b].sort((x, y) => x === "A" ? -1 : y === "A" ? 1 : 0).join("");
+}
+
+function setMode(selectedMode) {
+  mode = selectedMode;
+
+  document.getElementById("dominantBtn").classList.toggle("active", mode === "dominant");
+  document.getElementById("recessiveBtn").classList.toggle("active", mode === "recessive");
+
+  if (mode === "dominant") {
+    document.getElementById("fatherSelect").value = "Aa";
+    document.getElementById("motherSelect").value = "aa";
+  } else {
+    document.getElementById("fatherSelect").value = "Aa";
+    document.getElementById("motherSelect").value = "Aa";
+  }
+
+  updateSimulation();
+}
+
+function updateParent(id, genotype) {
+  const affected = isAffected(genotype);
+  const label = document.getElementById(id + "Label");
+  const person = document.getElementById(id + "Person");
+  const status = document.getElementById(id + "Status");
+
+  label.textContent = genotype;
+  label.classList.toggle("affected", affected);
+  person.classList.toggle("affected", affected);
+  status.textContent = phenotype(genotype);
+}
+
+function updateSimulation() {
+  const father = document.getElementById("fatherSelect").value;
+  const mother = document.getElementById("motherSelect").value;
+
+  updateParent("father", father);
+  updateParent("mother", mother);
+
+  const fatherGametes = gametes(father);
+  const motherGametes = gametes(mother);
+
+  const offspring = [];
+
+  for (const f of fatherGametes) {
+    for (const m of motherGametes) {
+      offspring.push(combine(f, m));
+    }
+  }
+
+  const affectedCount = offspring.filter(isAffected).length;
+  const unaffectedCount = offspring.length - affectedCount;
+
+  const affectedPercentage = affectedCount * 25;
+  const unaffectedPercentage = unaffectedCount * 25;
+
+  const childrenContainer = document.getElementById("children");
+  childrenContainer.innerHTML = "";
+
+  offspring.forEach(genotype => {
+    const affected = isAffected(genotype);
+    const carrier = isCarrier(genotype);
+
+    const child = document.createElement("div");
+    child.className = "child" + (affected ? " affected" : "");
+
+    const figure = document.createElement("div");
+    figure.innerHTML = childSVG;
+
+    const genotypeText = document.createElement("div");
+    genotypeText.className = "child-genotype";
+    genotypeText.textContent = genotype;
+
+    const statusText = document.createElement("div");
+    statusText.className = "child-status";
+    statusText.textContent = carrier ? "Unaffected · Carrier" : affected ? "Affected" : "Unaffected";
+
+    child.appendChild(figure);
+    child.appendChild(genotypeText);
+    child.appendChild(statusText);
+    childrenContainer.appendChild(child);
+  });
+
+  document.getElementById("affectedProbability").textContent = affectedPercentage + "%";
+  document.getElementById("unaffectedProbability").textContent = unaffectedPercentage + "%";
+
+  const note = mode === "dominant"
+    ? "A child is affected if at least one disease-associated dominant allele (A) is inherited."
+    : "A child is affected only when two recessive disease-associated alleles (a) are inherited. Carriers (Aa) are unaffected.";
+
+  document.getElementById("resultNote").textContent = note;
+}
+
+updateSimulation();
+</script>
+</body>
+</html>
